@@ -135,7 +135,7 @@ module ActsAsTaggableOn
 
             # Create new taggings:
             new_tags.each do |tag|
-              taggings.create!(tag_id: tag.id, context: context.to_s, tagger: owner, taggable: self)
+              taggings.create!(tag: tag, context: context.to_s, tagger: owner, taggable: self)
             end
           end
         end

@@ -88,7 +88,7 @@ RSpec.describe ActsAsTaggableOn::Tagging do
       @taggable = TaggableModel.create(name: 'Bob Jones')
       @taggable.tag_list.add('aaa')
       @taggable.save
-      tagging = @taggable.taggings.first
+      tagging = @taggable.taggings.reload.first
 
       expect_any_instance_of(ActsAsTaggableOn::Tag).to_not receive(:reload)
       tagging.destroy
