@@ -13,8 +13,8 @@ module ActsAsTaggableOn
 
       class_methods do
         def acts_as_taggable_on(*args)
-          initialize_acts_as_taggable_on_ownership
           super(*args)
+          initialize_acts_as_taggable_on_ownership
         end
 
         def initialize_acts_as_taggable_on_ownership
