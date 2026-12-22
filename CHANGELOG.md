@@ -19,6 +19,7 @@ As such, _Breaking Changes_ are major. _Features_ would map to either major or m
   * Test against Rails edge (`rails/rails` main) in CI
 * Fixes
   * Use `lease_connection` in `ActsAsTaggableOn::Utils.connection` to avoid the Rails 7.2 `ActiveRecord::Base.connection` deprecation warning
+  * Define `<context>_from(owner)` methods for contexts declared in separate `acts_as_taggable_on` calls; previously the last declared context was missing its method
 
 ### [v13.0.0) / 2025-10-31](https://github.com/mbleigh/acts-as-taggable-on/compare/v12.0.0...v13.0.0)
 

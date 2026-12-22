@@ -16,6 +16,18 @@ RSpec.describe 'Tagger' do
     expect(@user.owned_tags.size).to eq(2)
   end
 
+  it 'defines owner tag list methods for contexts declared in separate acts_as_taggable_on calls' do
+    # TaggableModel declares :languages, :skills and :needs/:offerings in
+    # separate calls after acts_as_taggable.
+    expect(@taggable).to respond_to(:languages_from)
+    expect(@taggable).to respond_to(:skills_from)
+    expect(@taggable).to respond_to(:needs_from)
+    expect(@taggable).to respond_to(:offerings_from)
+
+    @user.tag(@taggable, with: 'consulting, training', on: :offerings)
+    expect(@taggable.reload.offerings_from(@user).sort).to eq(%w(consulting training).sort)
+  end
+
   it 'should scope objects returned by tagged_with by owners' do
     @taggable2 = TaggableModel.create(name: 'Jim Jones')
     @taggable3 = TaggableModel.create(name: 'Jane Doe')
