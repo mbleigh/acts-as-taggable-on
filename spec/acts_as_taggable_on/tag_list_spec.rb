@@ -56,6 +56,17 @@ RSpec.describe ActsAsTaggableOn::TagList do
       tag_list.remove(%w(awesome radical), parse: true)
       expect(tag_list).to be_empty
     end
+
+    it 'should be able to remove words given as symbols' do
+      tag_list.remove(:awesome)
+      expect(tag_list).to eq(%w[radical])
+    end
+
+    it 'should be able to remove words given as numbers' do
+      tag_list.add(2024)
+      tag_list.remove(2024)
+      expect(tag_list).to eq(%w[awesome radical])
+    end
   end
 
   describe '#+' do
