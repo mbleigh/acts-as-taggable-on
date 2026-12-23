@@ -53,6 +53,7 @@ module ActsAsTaggableOn
     #   tag_list.remove("Sad, Lonely", :parse => true)
     def remove(*names)
       extract_and_apply_options!(names)
+      names.map!(&:to_s)
       delete_if { |name| names.include?(name) }
       self
     end
