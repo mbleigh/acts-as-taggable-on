@@ -27,7 +27,7 @@ module ActsAsTaggableOn
       if ActsAsTaggableOn.strict_case_match
         where(["name = #{binary}?", name.to_s])
       else
-        where(['LOWER(name) = LOWER(?)', name.to_s.downcase])
+        where(['LOWER(name) IN (LOWER(?), LOWER(?))', name.to_s.downcase, name.to_s])
       end
     end
 
@@ -130,7 +130,7 @@ module ActsAsTaggableOn
         if ActsAsTaggableOn.strict_case_match
           sanitize_sql(["name = #{binary}?", tag.to_s])
         else
-          sanitize_sql(['LOWER(name) = LOWER(?)', tag.to_s.downcase])
+          sanitize_sql(['LOWER(name) IN (LOWER(?), LOWER(?))', tag.to_s.downcase, tag.to_s])
         end
       end
     end
