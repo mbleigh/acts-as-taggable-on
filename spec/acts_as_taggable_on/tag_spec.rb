@@ -140,6 +140,12 @@ RSpec.describe ActsAsTaggableOn::Tag do
       expect(ActsAsTaggableOn::Tag.find_or_create_all_with_like_by_name('AWESOME')).to eq([@tag])
     end
 
+    it 'should find by name with a non ASCII capital letter' do
+      @tag.name = 'École'
+      @tag.save
+      expect(ActsAsTaggableOn::Tag.find_or_create_all_with_like_by_name('École').map(&:id)).to eq([@tag.id])
+    end
+
     context 'case sensitive' do
       if using_case_insensitive_collation?
         include_context 'without unique index'
@@ -239,6 +245,12 @@ RSpec.describe ActsAsTaggableOn::Tag do
     @tag.name = 'cool'
     @tag.save!
     expect(ActsAsTaggableOn::Tag.named('cool')).to include(@tag)
+  end
+
+  it 'have named_scope named(something) that finds a non ASCII capital letter' do
+    @tag.name = 'École'
+    @tag.save!
+    expect(ActsAsTaggableOn::Tag.named('École')).to include(@tag)
   end
 
   it 'have named_scope named_like(something)' do
