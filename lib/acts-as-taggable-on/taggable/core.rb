@@ -60,6 +60,10 @@ module ActsAsTaggableOn
               set_tag_list_on('#{tags_type}', new_tags)
             end
 
+            def #{tag_type}_ids=(ids)
+              super.tap { |tags| reset_tag_list_after_id_assignment('#{tags_type}', tags) }
+            end
+
             def all_#{tags_type}_list
               all_tags_list_on('#{tags_type}')
             end
@@ -305,6 +309,20 @@ module ActsAsTaggableOn
       end
 
       private
+
+      def reset_tag_list_after_id_assignment(context, tags)
+        name = context.singularize
+        instance_variable_set("@#{name}_list", nil)
+        instance_variable_set("@all_#{name}_list", nil)
+        tag_list_baselines.delete(context)
+
+        column = "cached_#{name}_list"
+        return unless has_attribute?(column)
+
+        # The association includes owned tags, but the cached list only stores unowned tags.
+        tags = tags_on(context) if persisted? && tags.any?
+        self[column] = ActsAsTaggableOn::TagList.new(tags.map(&:name)).to_s
+      end
 
       def tag_list_baselines
         @tag_list_baselines ||= {}

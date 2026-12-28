@@ -18,6 +18,7 @@ As such, _Breaking Changes_ are major. _Features_ would map to either major or m
 * Features
   * Test against Rails edge (`rails/rails` main) in CI
 * Fixes
+  * [@RealBhupesh](https://github.com/RealBhupesh) Refresh tag lists after assigning tag IDs ([#1155](https://github.com/mbleigh/acts-as-taggable-on/issues/1155))
   * Use `lease_connection` in `ActsAsTaggableOn::Utils.connection` to avoid the Rails 7.2 `ActiveRecord::Base.connection` deprecation warning
 
 ### [v13.0.0) / 2025-10-31](https://github.com/mbleigh/acts-as-taggable-on/compare/v12.0.0...v13.0.0)
