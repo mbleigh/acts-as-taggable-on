@@ -82,6 +82,50 @@ RSpec.describe 'Stale tag lists' do
     end
   end
 
+  describe 'assigning tag IDs after serialization' do
+    it 'clears a cached list when all IDs are removed' do
+      record = CachedModel.create!(tag_list: 'runner, walker').reload
+      expect(record.as_json['tag_list']).to match_array(%w[runner walker])
+      expect(record.all_tags_list).to match_array(%w[runner walker])
+
+      record.update!(tag_ids: [])
+
+      expect(record.tag_ids).to be_empty
+      expect(record.all_tags_list).to be_empty
+      expect(record.tag_list).to be_empty
+      expect(record.reload.tag_list).to be_empty
+      expect(tagging_names(record)).to be_empty
+    end
+
+    it 'keeps owned tags out of the cached list when replacing IDs' do
+      record = CachedModel.create!(tag_list: 'runner')
+      User.create!.tag(record, with: 'walker', on: :tags)
+      owned = ActsAsTaggableOn::Tag.find_by!(name: 'walker')
+      replacement = ActsAsTaggableOn::Tag.create!(name: 'swimmer')
+      record.reload.as_json
+
+      record.update!(tag_ids: [owned.id, replacement.id])
+
+      expect(record.reload.cached_tag_list).to eq('swimmer')
+      expect(record.all_tags_list).to match_array(%w[walker swimmer])
+    end
+
+    it 'refreshes only the assigned context and keeps subsequent edits' do
+      record = TaggableModel.create!(language_list: 'ruby', skill_list: 'writing').reload
+      replacement = ActsAsTaggableOn::Tag.create!(name: 'python')
+      expect(record.as_json['language_list']).to eq(['ruby'])
+      record.skill_list.add('reading')
+
+      record.update!(language_ids: [replacement.id])
+
+      expect(record.as_json['language_list']).to eq(['python'])
+      expect(tagging_names(record, 'skills')).to eq(%w[reading writing])
+      record.language_list.add('ruby')
+      record.save!
+      expect(tagging_names(record, 'languages')).to eq(%w[python ruby])
+    end
+  end
+
   describe 'persisting real changes' do
     let!(:record) { TaggableModel.create!(name: 'original') }
 
